@@ -1,0 +1,10 @@
+cfg,ds,model,wins,ties,n,tp,fp,otp,ofp,pos,neg
+0,imagenet1k,clip_b16,1525,3,1536,43,47,35,109,48,1536
+1,food101,resnet50,1319,82,1536,22,50,23,196,48,1536
+2,food101,convnext_tiny,1137,128,1536,8,33,17,263,48,1536
+3,domainnet_real,resnet50,1532,1,1536,47,46,46,180,48,1536
+4,domainnet_real,convnext_tiny,1530,2,1536,47,81,45,220,48,1536
+5,imagenet_r,resnet50,1526,8,1536,44,35,48,484,48,1536
+6,imagenet_r,convnext_tiny,1520,8,1536,44,45,42,332,48,1536
+7,iwildcam_v2,resnet50,1510,10,1536,41,55,16,101,48,1536
+8,iwildcam_v2,convnext_tiny,1519,11,1536,44,55,25,374,48,1536
