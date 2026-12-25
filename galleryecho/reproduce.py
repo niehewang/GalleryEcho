@@ -1,6 +1,7 @@
 """Verify the main panel, calibration rates and lineage summaries from aggregate counts."""
 
 import csv
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -68,6 +69,24 @@ def rates(records, offsite=False):
     return np.stack(((win + tie / 2) / n, tp / pos, fp / neg), axis=1)
 
 
+def lineage_summary(records):
+    """Keep exact half wins and use decimal half-up rounding in the printed table."""
+    rates_by_cfg = rates(records)
+    values = [Fraction(0) for _ in range(3)]
+    for i, r in enumerate(records):
+        weight = Fraction(2 if i == 0 else 1, 10)
+        values[0] += weight * Fraction(2 * int(r["wins"]) + int(r["ties"]), 2 * int(r["n"]))
+        values[1] += weight * Fraction(int(r["tp"]), int(r["pos"]))
+        values[2] += weight * Fraction(int(r["fp"]), int(r["neg"]))
+    np.testing.assert_allclose([float(v) for v in values], WEIGHT @ rates_by_cfg, atol=1e-12, rtol=0)
+    return tuple(values)
+
+
+def four_places(value):
+    scaled = int(value * 10000 + Fraction(1, 2))
+    return f"{scaled // 10000}.{scaled % 10000:04d}"
+
+
 def main():
     names, result, primary = calculation()
     print(
@@ -88,13 +107,13 @@ def main():
     lineage = rows("lineage")
     print("\nMatched lineage                  AUC      TPR      FPR (transferred cutoff)")
     for name in dict.fromkeys(r["name"] for r in lineage):
-        a = rates([r for r in lineage if r["name"] == name])
+        records = [r for r in lineage if r["name"] == name]
+        exact = lineage_summary(records)
         if name == "Original8":
-            np.testing.assert_allclose(a, distant, rtol=0, atol=1e-12)
-        x = WEIGHT @ a
-        print(f"{name:30} {x[0]:.4f}   {x[1]:.4f}   {x[2]:.4f}")
+            np.testing.assert_allclose(rates(records), distant, rtol=0, atol=1e-12)
+        print(f"{name:30} " + "   ".join(map(four_places, exact)))
         if name == "SharedInit":
-            np.testing.assert_allclose(x, [2 / 3, 83 / 120, 0.61875], atol=1e-12, rtol=0)
+            assert exact == (Fraction(2, 3), Fraction(83, 120), Fraction(99, 160))
 
 
 if __name__ == "__main__":

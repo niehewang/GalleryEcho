@@ -70,6 +70,15 @@ class VerificationTests(unittest.TestCase):
         paired = inference.infer(np.repeat(scores, 2, axis=0), repetitions=20)
         self.assertEqual(paired["contrasts"][0]["ci95"], [0.0, 0.0])
 
+    def test_lineage_rounding(self):
+        from fractions import Fraction
+        from galleryecho.reproduce import four_places, lineage_summary, rows
+
+        records = [r for r in rows("lineage") if r["name"] == "SharedOrder"]
+        exact = lineage_summary(records)
+        self.assertEqual(exact, (Fraction(153, 160), Fraction(83, 120), Fraction(3, 20)))
+        self.assertEqual(tuple(map(four_places, exact)), ("0.9563", "0.6917", "0.1500"))
+
     def test_retention_limit(self):
         hist = np.array([1, 0]).reshape(1, 1, 2, 1)
         rows = relabel.analyze(hist, [[1]], [[0]])["rows"]
